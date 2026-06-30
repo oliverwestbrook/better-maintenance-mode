@@ -1,0 +1,14 @@
+# Copyright (C) 2026 Oliver Westbrook
+# This file is distributed under the same license as the Better Maintenance Mode plugin.
+#
+# TODO: i18n — this is an empty template. Regenerate it once the strings are wrapped:
+#   wp i18n make-pot . languages/better-maintenance-mode.pot
+# (and re-run after the rename so the text domain / slug match the final name).
+msgid ""
+msgstr ""
+"Project-Id-Version: Better Maintenance Mode\n"
+"Report-Msgid-Bugs-To: https://wildwestbrooks.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: better-maintenance-mode\n"

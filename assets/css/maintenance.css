@@ -1,0 +1,204 @@
+/* Better Maintenance Mode — front-end 503 page */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.bmm-stage {
+    position: relative;
+    z-index: 999999;
+    flex: 1;
+    display: flex;
+}
+.bmm-body {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+/* Background spinner */
+.bmm-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(280px, 60vmin, 540px);
+    height: clamp(280px, 60vmin, 540px);
+    transform: translate(-50%, -50%);
+    color: #2271b1;
+    opacity: 0.16;
+    pointer-events: none;
+    z-index: 0;
+}
+.bmm-spinner .bmm-ring,
+.bmm-spinner .bmm-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+.bmm-spinner .bmm-ring {
+    border: 6px solid transparent;
+    border-top-color: currentColor;
+    border-right-color: currentColor;
+    transition: border-color 0.6s ease-out;
+}
+.bmm-ring-1 {
+    width: 100%;
+    height: 100%;
+    animation: bmm-spin-cw 6s linear infinite;
+}
+.bmm-ring-2 {
+    width: 72%;
+    height: 72%;
+    animation: bmm-spin-ccw 4.5s linear infinite;
+}
+.bmm-ring-3 {
+    width: 46%;
+    height: 46%;
+    animation: bmm-spin-cw 3s linear infinite;
+}
+@property --bmm-fill {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+.bmm-core {
+    width: 24%;
+    height: 24%;
+    --bmm-fill: 360deg;
+    background: conic-gradient(currentColor var(--bmm-fill, 180deg), rgba(34, 113, 177, 0.12) 0);
+    animation: bmm-fill 2.8s linear infinite, bmm-spin-ccw 5s linear infinite;
+}
+
+@keyframes bmm-spin-cw {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes bmm-spin-ccw {
+    to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+@keyframes bmm-fill {
+    from { --bmm-fill: 0deg; }
+    to   { --bmm-fill: 360deg; }
+}
+
+/* Success check */
+.bmm-check {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(56px, 14vmin, 130px);
+    height: clamp(56px, 14vmin, 130px);
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.bmm-check svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.bmm-check path {
+    fill: none;
+    stroke: #1aa053;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Messages */
+.bmm-messages {
+    position: relative;
+    display: grid;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+}
+.bmm-msg {
+    grid-area: 1 / 1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1d2327;
+    transition: transform 0.6s ease, opacity 0.6s ease;
+}
+.bmm-msg-current {
+    transform: translateX(0);
+    opacity: 1;
+}
+.bmm-msg-back {
+    transform: translateX(-60%);
+    opacity: 0;
+}
+
+/* Back-online state */
+.bmm-stage.bmm-back .bmm-ring {
+    animation-play-state: paused;
+    border-color: currentColor;
+}
+.bmm-stage.bmm-back .bmm-core {
+    animation: none;
+}
+.bmm-stage.bmm-back .bmm-check {
+    animation: bmm-check-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.15s forwards;
+}
+.bmm-stage.bmm-back .bmm-msg {
+    transition-delay: 0.45s;
+}
+.bmm-stage.bmm-back .bmm-msg-current {
+    transform: translateX(60%);
+    opacity: 0;
+}
+.bmm-stage.bmm-back .bmm-msg-back {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+@keyframes bmm-check-pop {
+    0%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.4); }
+    70%  { opacity: 0.85; transform: translate(-50%, -50%) scale(1.12); }
+    100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bmm-spinner .bmm-ring,
+    .bmm-spinner .bmm-core,
+    .bmm-stage.bmm-back .bmm-check {
+        animation: none;
+    }
+    .bmm-ring,
+    .bmm-msg {
+        transition: none;
+    }
+    .bmm-stage.bmm-back .bmm-check {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Test Mode flag */
+.bmm-testmode-flag {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99999;
+    padding: 7px 14px;
+    background: #f59e0b;
+    color: #1f1300;
+    font: 600 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-align: center;
+}
